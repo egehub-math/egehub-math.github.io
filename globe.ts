@@ -1,3 +1,4 @@
+import {themeColors} from './theme.ts';
 import * as T from 'three';
 export const GORE_COUNT=30;
 export const GORE_ROWS=40;
@@ -22,9 +23,9 @@ export function globeUnfold(r:number,dark=false){
  for(let row=0;row<GORE_ROWS;row++)for(let column=0;column<GORE_COLUMNS;column++){const a=row*(GORE_COLUMNS+1)+column,b=a+GORE_COLUMNS+1;indices.push(a,b,a+1,a+1,b,b+1);}
  const parts=Array.from({length:GORE_COUNT},(_,i)=>{
   const geometry=new T.BufferGeometry();geometry.setIndex(indices);geometry.setAttribute('position',new T.Float32BufferAttribute(new Float32Array((GORE_ROWS+1)*(GORE_COLUMNS+1)*3),3));
-  const material=new T.MeshStandardMaterial({color:(dark?[0x7767b5,0xa66a80,0xb87860]:[0xc7bfff,0xf0c9cd,0xffd5c8])[i%3],side:T.DoubleSide,roughness:.8});group.add(new T.Mesh(geometry,material));
-  const outlineGeometry=new T.BufferGeometry(),outline=new T.LineLoop(outlineGeometry,new T.LineBasicMaterial({color:dark?0xd4bde7:0x7760a0,transparent:true,opacity:.8}));group.add(outline);
-  const parallels=Array.from({length:3},()=>{const geo=new T.BufferGeometry();group.add(new T.Line(geo,new T.LineBasicMaterial({color:dark?0xd0b8e7:0xa78fba,transparent:true,opacity:.45})));return geo;});
+  const material=new T.MeshStandardMaterial({color:[themeColors(dark).geometryFill,themeColors(dark).geometryAltFill,themeColors(dark).soft][i%3],side:T.DoubleSide,roughness:.8});group.add(new T.Mesh(geometry,material));
+  const outlineGeometry=new T.BufferGeometry(),outline=new T.LineLoop(outlineGeometry,new T.LineBasicMaterial({color:themeColors(dark).geometry,transparent:true,opacity:.8}));group.add(outline);
+  const parallels=Array.from({length:3},()=>{const geo=new T.BufferGeometry();group.add(new T.Line(geo,new T.LineBasicMaterial({color:themeColors(dark).geometryAlt,transparent:true,opacity:.45})));return geo;});
   return {geometry,outlineGeometry,parallels};
  });
  return {group,update(t:number){parts.forEach((part,i)=>{

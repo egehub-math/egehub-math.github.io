@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node tests/geometry.test.mjs && node tests/functions.test.mjs && node tests/ege-graphs.test.mjs && node tests/transforms.test.mjs && node tests/drawing.test.mjs && node tests/performance.test.mjs && node tests/planimetry.test.mjs && node tests/board.test.mjs && node tests/board-storage.test.mjs"
+    "test": "node tests/geometry.test.mjs && node tests/functions.test.mjs && node tests/ege-graphs.test.mjs && node tests/transforms.test.mjs && node tests/drawing.test.mjs && node tests/performance.test.mjs && node tests/planimetry.test.mjs && node tests/board.test.mjs && node tests/board-storage.test.mjs && node tests/help-tour.test.mjs && node tests/stereo-interaction.test.mjs && node tests/menu-laser.test.mjs && node tests/theme.test.mjs && node tests/board-extra-shapes.test.mjs && node tests/board-resize.test.mjs && node tests/drawing-recognition.test.mjs && node tests/board-touch.test.mjs"
   },
   "dependencies": {
     "katex": "^0.19.1",
@@ -24,6 +24,7 @@
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.180.0",
     "fake-indexeddb": "^6.2.8",
+    "happy-dom": "^21.0.4",
     "typescript": "~5.9.0",
     "vite": "^7.1.0"
   }

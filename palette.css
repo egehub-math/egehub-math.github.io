@@ -1,0 +1,74 @@
+
+:root{--page:#F3F5F8;--surface:#FFFFFF;--soft:#E9EDF3;--canvas:#FCFDFF;--grid:#BDC7D4;--border:#D2D9E3;--ink:#202833;--muted:#526070;--accent:#9C2B34;--focus:#9C2B34;--on-accent:#FFFFFF;--accent-text:#9C2B34;--shadow:#202833}
+:root[data-theme=dark]{--page:#171717;--surface:#252525;--soft:#303030;--canvas:#1F1F1F;--grid:#454545;--border:#484848;--ink:#F1F1F1;--muted:#BDBDBD;--accent:#9C2B34;--focus:#ECA3A7;--on-accent:#FFFFFF;--accent-text:#ECA3A7;--shadow:#000000}
+:root,:root[data-theme=dark]{--paper:var(--page);--line:var(--border);--math:var(--accent-text);--wine:var(--accent-text);--school:var(--accent-text);--selection-fill:color-mix(in srgb,var(--focus) 13%,transparent);color:var(--ink);background:var(--page);accent-color:var(--accent)}
+:root[data-theme] :is(html,body,#root){background:var(--page);color:var(--ink)}
+:root[data-theme] :is(:is(button,a,input,select,textarea,summary,math-field):focus-visible){outline:2px solid var(--focus);outline-offset:3px}
+:root[data-theme] :is(button,input,select,textarea,math-field){color:var(--ink)}
+:root[data-theme] :is(input[type=range],input[type=checkbox]){accent-color:var(--accent)}
+:root[data-theme] :is(.workspace,.graphPlot,.planWorkspace,.boardField,.boardFullscreen){background-color:var(--canvas)}
+:root[data-theme] :is(.boardToolbar,.boardTools,.maximPanel,.appMenuPanel,.helpDialog,.boardToolbarPopover,.graphPlotHead,.sceneHead){background:var(--surface);color:var(--ink);border-color:var(--border)}
+:root[data-theme] :is(.boardToolbar button,.boardTools button,.maximTools button,.boardInstrumentButton,.boardPopoverTrigger,.boardFullscreenButton,.appMenuButton,.views,.views button,.tools button,.planTools button,.reset,.planReset,.functionPresets button,.calculatorDisclosure,.functionInput,.mathInput,.curveCard,.formula,.foldControls,.sectionPanel,.combinationPicker,.stats,.planSummary,.graphTabs,.graphTools){background-color:var(--soft);color:var(--ink);border-color:var(--border)}
+:root[data-theme] :is(.boardToolbar>button:nth-of-type(2),.boardTools button.active,.maximTools button.active,.boardShapeGrid button.active,.boardBackgroundGrid button.active,.boardEraserModes button[aria-pressed=true],.eraserSettings button.active,.foldControls>button:first-child,.maximToggle.active,.helpNext,.graphTabs button.active,.baseSelector button.active,.roundSelector button.active){background:var(--accent);color:var(--on-accent);border:1px solid var(--focus)}
+:root[data-theme=dark] :is(.boardToolbar>button:nth-of-type(2),.boardTools button.active,.maximTools button.active,.boardShapeGrid button.active,.boardBackgroundGrid button.active,.boardEraserModes button[aria-pressed=true],.eraserSettings button.active,.foldControls>button:first-child,.maximToggle.active,.helpNext,.graphTabs button.active,.baseSelector button.active,.roundSelector button.active){border-color:var(--focus)}
+:root[data-theme] :is(:is(.boardTools,.maximTools) button:not(.active):not(:disabled)){color:var(--ink)}
+:root[data-theme] :is(.catalog button.selected,.appMenuPanel nav a[aria-current=page],.views button.active,.tools button.on,.planTools button.on,.curveCard.selected){background:var(--soft);color:var(--accent-text);border-color:var(--focus)}
+:root[data-theme] :is(.curveCard .mathInput,.curveCard math-field,.mathInput math-field,.functionInput,input[type=number],.sliderNumber){background:var(--surface);color:var(--ink);border-color:var(--border)}
+:root[data-theme] :is(:is(.eyebrow,.intro,.axis,.sceneHint,.inlineNote,.stats>div>span,.boardStatus,.boardEmpty,.graphIntro,.graphPlotFoot,.planInvariant,.helpCounter,.helpSkip,footer)){color:var(--muted)}
+:root[data-theme] :is(:is(article p,article>small,.planFacts,.planFacts strong,.graphTheory p,.formula,.slider>span)){color:var(--ink)}
+:root[data-theme] :is(.formula){border-color:var(--border)}
+:root[data-theme] :is(.boardField[data-background=dots],.boardBackgroundSample.dots){background-color:var(--canvas);background-image:radial-gradient(var(--grid) .9px,transparent .9px)}
+:root[data-theme] :is(.boardField[data-background=grid],.boardBackgroundSample.grid){background-color:var(--canvas);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)}
+:root[data-theme] :is(.boardField[data-background=blank],.boardBackgroundSample.blank){background:var(--canvas)}
+:root[data-theme] :is(.boardBackgroundSample){border-color:var(--border)}
+:root[data-theme] :is(.boardSelection){color:var(--focus)}
+:root[data-theme] :is(.planEdge){stroke:var(--accent-text)}
+:root[data-theme] :is(.planAux){stroke:var(--muted)}
+:root[data-theme] :is(.planPointLabel){fill:var(--ink);stroke:var(--canvas)}
+:root[data-theme] :is(.planAngle text){fill:var(--ink);stroke:var(--canvas)}
+:root[data-theme] :is(.planAngle path){stroke:var(--accent-text);fill:var(--selection-fill)}
+:root[data-theme] :is(.planFill){fill:var(--selection-fill)}
+:root[data-theme] :is(.planFill.remainder){fill:color-mix(in srgb,var(--muted) 12%,transparent)}
+:root[data-theme] :is(.brushSizePreview){color:var(--ink)}
+:root[data-theme] :is(.brushSizePreview .brushSizePreviewDisc){background:transparent;border:0;box-shadow:none}
+:root[data-theme] :is(.brushSizePreview>span){background:var(--surface);color:var(--ink);border-color:var(--border)}
+:root[data-theme] :is(.appMenuTheme,.appMenuButton){background:var(--soft);color:var(--ink);border-color:var(--border)}
+:root[data-theme] :is(.appMenuPanel nav a){color:var(--ink)}
+:root[data-theme] :is(.appMenuPanel nav a small){color:var(--muted)}
+:root[data-theme] :is(.helpLauncher){color:var(--accent-text);background:var(--surface);border-color:var(--border)}
+:root[data-theme] :is(.helpSpotlight){border-color:var(--focus)}
+:root[data-theme] :is(.planLabel){fill:var(--ink);stroke:none}
+:root[data-theme] :is(.planLength){fill:var(--ink);stroke:var(--canvas);stroke-width:3px}
+:root[data-theme] :is(.planAngle text){fill:var(--ink);stroke:var(--canvas);stroke-width:3px}
+:root[data-theme] :is(.planHandle){stroke:var(--canvas)}
+:root[data-theme] :is(.planLine.height,.planLine.chord){stroke:var(--graph2)}
+:root[data-theme] :is(.planLine.median,.planCircle.incircle){stroke:var(--graph3)}
+:root[data-theme] :is(.planLine.bisector,.planCircle.circumcircle){stroke:var(--graph4)}
+/* Filled controls always keep white labels, including aria-pressed eraser modes. */
+:root[data-theme] :is(.boardTools,.maximTools,.eraserSettings) button.active,
+:root[data-theme] .boardTools .boardEraserModes button[aria-pressed=true],
+:root[data-theme] .eraserSettings button[aria-pressed=true]{color:var(--on-accent);background-color:var(--accent);border-color:var(--focus)}
+
+:root[data-theme] :is(.foldControls>button,.sectionModes button.active,.settingsToggle,.vertexPicker button.active,.angleMode button.active,.investigationTabs button.active,.restoreFunction,.showKeyboard,.functionPanelTabs button.active,.baseSelector button.active,.maximToggle.active,.maximPanel button.active,.boardTools button.active,.boardTools>button.active[aria-pressed],.boardToolbar>button:nth-of-type(2),.boardEraserModes button[aria-pressed=true],.boardToolbar>button.boardInstrumentButton.active,.boardShapeGrid>button.active,.boardBackgroundGrid>button.active){background:var(--accent);color:var(--on-accent);border-color:var(--focus)}
+
+/* Explicit hand cursors stay visible independently of the OS cursor theme. */
+:root{--grab-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2028%2028%22%3E%3Cpath%20d%3D%22M8%2013V5a2%202%200%200%201%204%200v6-8a2%202%200%200%201%204%200v8-6a2%202%200%200%201%204%200v7-3a2%202%200%200%201%204%200v7c0%206-3%209-8%209h-2c-2%200-4-1-5-3l-5-7a2%202%200%200%201%203-2l3%203Z%22%20fill%3D%22%23202833%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 8 8,grab;--grabbing-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2219%22%20height%3D%2219%22%20viewBox%3D%220%200%2028%2028%22%3E%3Cpath%20d%3D%22M8%2013V5a2%202%200%200%201%204%200v6-8a2%202%200%200%201%204%200v8-6a2%202%200%200%201%204%200v7-3a2%202%200%200%201%204%200v7c0%206-3%209-8%209h-2c-2%200-4-1-5-3l-5-7a2%202%200%200%201%203-2l3%203Z%22%20fill%3D%22%23202833%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 8 8,grabbing}
+:root[data-theme=dark]{--grab-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2028%2028%22%3E%3Cpath%20d%3D%22M8%2013V5a2%202%200%200%201%204%200v6-8a2%202%200%200%201%204%200v8-6a2%202%200%200%201%204%200v7-3a2%202%200%200%201%204%200v7c0%206-3%209-8%209h-2c-2%200-4-1-5-3l-5-7a2%202%200%200%201%203-2l3%203Z%22%20fill%3D%22%23F1F1F1%22%20stroke%3D%22%23171717%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 8 8,grab;--grabbing-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2219%22%20height%3D%2219%22%20viewBox%3D%220%200%2028%2028%22%3E%3Cpath%20d%3D%22M8%2013V5a2%202%200%200%201%204%200v6-8a2%202%200%200%201%204%200v8-6a2%202%200%200%201%204%200v7-3a2%202%200%200%201%204%200v7c0%206-3%209-8%209h-2c-2%200-4-1-5-3l-5-7a2%202%200%200%201%203-2l3%203Z%22%20fill%3D%22%23F1F1F1%22%20stroke%3D%22%23171717%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 8 8,grabbing}
+:root[data-theme] .boardTools button[title="Рука"]:not(.active),:root[data-theme] .maximTools button[title="Перемещение"]:not(.active){color:var(--ink)}
+
+:root[data-theme] .boardShapeGrid>button{height:52px;min-height:52px;padding:9px;border:0;border-radius:8px;background:transparent;color:var(--ink)}
+:root[data-theme] .boardShapeGrid>button:hover{background:var(--soft)}
+:root[data-theme] .boardShapeGrid>button.active{background:var(--accent);color:var(--on-accent)}
+:root[data-theme] .boardShapeGrid svg{width:30px;height:30px}
+
+.compactDrawingPanel .maximTools .eraserSettings{display:flex;flex:0 0 auto;align-items:center;gap:7px;width:auto;margin:0;padding:0;border:0}
+.compactDrawingPanel .eraserSettings>div{display:flex;gap:4px}
+.compactDrawingPanel .eraserSettings button{font-size:10px;padding:7px 8px;min-height:34px;white-space:nowrap}
+.compactDrawingPanel .eraserSettings label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.compactDrawingPanel .eraserSettings strong{font-size:10px;font-weight:500;min-width:31px}
+
+/* Both supplied SVG lockups share a viewBox; no theme-specific scaling is needed. */
+:root[data-theme] .brand img{transform:none;object-fit:contain}
+
+/* Pinch belongs to the board only; browser zoom remains available outside the canvas. */
+.boardField,.boardField>svg,.boardField>svg *{touch-action:none}.boardField{overscroll-behavior:contain;-webkit-user-select:none;user-select:none}.boardField>svg{-webkit-touch-callout:none}

@@ -1,6 +1,6 @@
 export type Anchor={point:number[],indices?:number[],weights?:number[],planeIndices?:number[],face?:number,surface?:number};
 export type ScreenPoint={x:number,y:number};
-export type DrawingNavigation={start:(p:ScreenPoint)=>void,move:(p:ScreenPoint)=>void,end:()=>void,zoom?:(p:ScreenPoint,delta:number)=>void};
+export type DrawingNavigation={start:(p:ScreenPoint,mode?:'rotate'|'pan')=>void,move:(p:ScreenPoint)=>void,end:()=>void,zoom?:(p:ScreenPoint,delta:number)=>void};
 export type DrawingAdapter={pick:(x:number,y:number,plane?:Anchor,snap?:boolean)=>Anchor|null,project:(anchor:Anchor)=>ScreenPoint|null,requiresPlane?:boolean,revision?:()=>number|string,surfaceKey?:(anchor:Anchor)=>string,outline?:(anchor:Anchor)=>ScreenPoint[],navigation?:DrawingNavigation};
 export type DrawingItem={id:number,kind:'pen'|'marker'|'line'|'arrow',anchors:Anchor[],color:string,width:number,cuts?:Anchor[][]};
 export function anchoredCoordinates(anchor:Anchor,vertices:number[][]){

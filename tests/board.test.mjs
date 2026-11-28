@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {PDFDocument,degrees,PDFName} from 'pdf-lib';
-import {drawing,shapePoints,recognize,erasePixels,selectedWithSheets,cloneSelection,inMarquee,pointerAction,snapToRuler,startRulerGuide,followRuler,crossedRulerGuide,imagePlacement} from '../board-model.ts';
+import {drawing,shapePoints,recognize,erasePixels,eraseObject,selectionDragId,selectedWithSheets,cloneSelection,inMarquee,pointerAction,snapToRuler,startRulerGuide,followRuler,crossedRulerGuide,imagePlacement,itemToWorld,worldToItem,itemBounds,worldOutline,rotateSelection,inside} from '../board-model.ts';
 import {boardPdf} from '../board-pdf.ts';
 const a={x:10,y:20},b={x:150,y:70};
 for(const kind of ['rect','ellipse','rightTriangle']){const p=shapePoints(kind,a,b,true);assert.equal(Math.abs(p[1].y-p[0].y),140);}
@@ -55,3 +55,26 @@ const picPdf=await PDFDocument.load(await boardPdf([...sheets,picture,{...pictur
 const standalone=await PDFDocument.load(await boardPdf([picture],new Map()));assert.equal(standalone.getPageCount(),1);assert(standalone.getPage(0).node.Resources().get(PDFName.of('XObject')));
 assert.equal(cloneSelection([picture],[picture.id])[0].image,picture.image);
 console.log('Passed: clipboard image placement preserves aspect ratio, copying retains image data, pixel eraser protects source images, and images embed into standalone and rotated PDF pages.');
+
+const background={...picture,id:'background',x:0,y:0,w:300,h:300};
+const writtenA=drawing('line',[{x:40,y:40},{x:60,y:60}],'#5946ff',3),writtenB=drawing('line',[{x:80,y:40},{x:100,y:60}],'#5946ff',3);
+const scene=[sheets[0],background,writtenA,writtenB];
+assert.equal(eraseObject([sheets[0],background],{x:50,y:50},30).length,2);
+const erased=eraseObject(scene,{x:50,y:50},5);assert(erased.includes(background));assert(erased.includes(sheets[0]));assert(!erased.includes(writtenA));
+const handwriting=inMarquee(scene,{x:30,y:30},{x:110,y:70});assert.deepEqual(handwriting,[writtenA.id,writtenB.id]);
+assert.deepEqual(selectedWithSheets(scene,handwriting).map(i=>i.id),handwriting);
+assert.equal(selectionDragId(scene,handwriting,{x:70,y:50},background.id),writtenA.id);
+assert.equal(selectionDragId(scene,handwriting,{x:220,y:220},background.id),background.id);
+assert(inMarquee(scene,{x:-1,y:-1},{x:301,y:301}).includes(background.id));
+assert(!selectedWithSheets(scene,[sheets[0].id]).includes(background));
+console.log('Passed: object eraser protects photos/PDF pages, marquee over handwriting excludes backgrounds, dragging between selected strokes keeps the background stationary, and full-image selection stays available.');
+
+for(const kind of ['trapezoid','rightTrapezoidLeft','rightTrapezoidRight']){const outline=shapePoints(kind,{x:0,y:0},{x:160,y:100});assert.equal(outline[2].y,100);assert.equal(outline[3].y,100);assert(outline[1].x-outline[0].x<outline[2].x-outline[3].x);assert.equal(recognize(interpolate(outline))?.kind,kind);const noisy=interpolate(outline).map((p,n)=>({x:p.x+Math.sin(n)*.4,y:p.y+Math.cos(n)*.4}));assert.equal(recognize(noisy)?.kind,kind);}
+const rotRect={...drawing('rect',[{x:20,y:30},{x:120,y:80}],'#5946ff',3),angle:90};const rotBounds=itemBounds(rotRect);assert(Math.abs(rotBounds.w-50)<1e-7);assert(Math.abs(rotBounds.h-100)<1e-7);
+const localPoint={x:13,y:17},roundTrip=worldToItem(rotRect,itemToWorld(rotRect,localPoint));assert(Math.abs(roundTrip.x-localPoint.x)<1e-7);assert(Math.abs(roundTrip.y-localPoint.y)<1e-7);
+const rotLine={...drawing('line',[{x:0,y:100},{x:200,y:100}],'#5946ff',4),angle:90};assert.equal(erasePixels([rotLine],{x:100,y:100},{x:100,y:100},10).length,2);assert.equal(eraseObject([rotLine],{x:100,y:100},10).length,0);
+const fullScene=[sheets[0],background,writtenA,writtenB];const rotatedInk=rotateSelection(fullScene,[writtenA.id,writtenB.id],45,{x:70,y:50});assert.equal(rotatedInk[0],sheets[0]);assert.equal(rotatedInk[1],background);assert.equal(rotatedInk[2].angle,45);
+const turnedPage=rotateSelection([sheets[0],writtenA],[sheets[0].id],30,{x:200,y:300});assert(inside(turnedPage[1],turnedPage[0]));const turnedPdf=await PDFDocument.load(await boardPdf(turnedPage,new Map([['doc',bytes]])));assert.equal(turnedPdf.getPageCount(),1);
+const rotatedPicture={...picture,angle:35};assert.equal((await PDFDocument.load(await boardPdf([sheets[0],rotatedPicture],new Map([['doc',bytes]])))).getPageCount(),1);
+const {detectOS}=await import('../platform.ts');assert.equal(detectOS('MacIntel'),'mac');assert.equal(detectOS('Win32'),'windows');assert.equal(detectOS('Linux x86_64'),'linux');assert.equal(detectOS('iPad'),'mac');assert.equal(detectOS('', 'Mozilla/5.0 (Macintosh; Intel Mac OS X)'),'mac');
+console.log('Passed: three trapezoid tools and noisy hold recognition, inverse rotations and bounds, rotating groups leaves backgrounds fixed, rotated erasure/PDF export, and Mac/Windows/Linux detection.');

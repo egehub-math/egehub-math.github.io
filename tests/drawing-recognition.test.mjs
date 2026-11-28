@@ -1,0 +1,22 @@
+﻿import assert from 'node:assert/strict';
+import * as T from 'three';
+import {straightenDrawing} from '../drawing-recognition.ts';
+import {stereoDrawing} from '../stereo-drawing.ts';
+import {solid} from '../models.ts';
+import {anchoredCoordinates} from '../drawing-model.ts';
+const near=(a,b)=>assert(Math.abs(a-b)<1e-6);
+const circle=Array.from({length:81},(_,n)=>{const a=n/80*2*Math.PI,r=60+Math.sin(n*1.7)*1.3;return {x:400+r*Math.cos(a),y:300+r*Math.sin(a)};});
+const input=points=>({id:7,kind:'pen',anchors:points.map(p=>({point:[p.x/50,-p.y/50]})),color:'#2468AC',width:4});
+let snaps=0;const graph={pick(x,y,plane,snap){if(snap)snaps++;return {point:[x/50,-y/50]};},project(a){return {x:a.point[0]*50,y:-a.point[1]*50};}};
+const original=input(circle),before=JSON.stringify(original),result=straightenDrawing(original,graph);assert.equal(result.anchors.length,129);assert.equal(result.color,original.color);assert.equal(result.width,4);assert.equal(JSON.stringify(original),before);assert.equal(snaps,0);
+const projected=result.anchors.map(graph.project),cx=(Math.min(...projected.map(p=>p.x))+Math.max(...projected.map(p=>p.x)))/2,cy=(Math.min(...projected.map(p=>p.y))+Math.max(...projected.map(p=>p.y)))/2,r=Math.hypot(projected[0].x-cx,projected[0].y-cy);projected.forEach(p=>near(Math.hypot(p.x-cx,p.y-cy),r));
+const line=Array.from({length:25},(_,n)=>({x:150+n*5,y:150+n*3+Math.sin(n)*.6}));assert.equal(straightenDrawing(input(line),graph).kind,'line');
+const polygon=vertices=>vertices.flatMap((a,i)=>{const b=vertices[(i+1)%vertices.length];return Array.from({length:15},(_,n)=>({x:a.x+(b.x-a.x)*n/15,y:a.y+(b.y-a.y)*n/15}));}).concat(vertices[0]);
+for(const vertices of [[{x:200,y:200},{x:350,y:200},{x:350,y:320},{x:200,y:320}],[{x:240,y:200},{x:310,y:200},{x:350,y:320},{x:200,y:320}]])assert.equal(straightenDrawing(input(polygon(vertices)),graph).anchors.length,5);
+assert.equal(straightenDrawing(input(circle.slice(0,5)),graph),null);assert.equal(straightenDrawing({...original,kind:'marker'},graph),null);
+const camera=new T.PerspectiveCamera(38,4/3,.1,100);camera.position.set(0,0,12);camera.lookAt(0,0,0);camera.updateMatrixWorld();const cube=solid('cube',4,4,4),api=stereoDrawing(camera,cube.vertices,cube.faces,{clientWidth:800,clientHeight:600}),plane=api.pick(400,300,undefined,false),stroke={...original,anchors:circle.map(p=>api.pick(p.x,p.y,plane,false))};
+const fixed=straightenDrawing(stroke,api);assert.equal(fixed.anchors.length,129);assert(fixed.anchors.every(a=>a.indices&&a.weights&&a.face===plane.face));
+const world=fixed.anchors.map(a=>anchoredCoordinates(a,cube.vertices.map(v=>v.toArray())));world.forEach(p=>near(p[2],2));
+for(const position of [[9,7,11],[-7,3,9]]){camera.position.set(...position);camera.lookAt(0,0,0);camera.updateMatrixWorld();fixed.anchors.forEach((a,i)=>{const expected=new T.Vector3(...world[i]).project(camera),actual=api.project(a);near(actual.x,(expected.x+1)*400);near(actual.y,(1-expected.y)*300);});}
+const failing={...graph,pick(){return null;}};assert.equal(straightenDrawing(original,failing),null);
+console.log('Passed: common circle/line/rectangle/trapezoid recognition, no vertex snapping, unchanged ink/source data, invalid-plane fallback and durable 3D face anchors after camera rotations.');

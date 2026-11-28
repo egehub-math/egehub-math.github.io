@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {Window} from 'happy-dom';
+import {transpileModule,ModuleKind,ScriptTarget,JsxEmit} from 'typescript';
+import {readFile,writeFile,unlink} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import React,{act} from 'react';
+const dom=new Window({url:'http://localhost:5173',width:1280,height:800});
+for(const key of ['window','document','navigator','HTMLElement','Element','MutationObserver','localStorage'])Object.defineProperty(globalThis,key,{configurable:true,value:key==='window'?dom:dom[key]});
+Object.assign(globalThis,{innerWidth:1280,innerHeight:800,requestAnimationFrame:dom.requestAnimationFrame.bind(dom),cancelAnimationFrame:dom.cancelAnimationFrame.bind(dom),IS_REACT_ACT_ENVIRONMENT:true});
+dom.HTMLElement.prototype.getBoundingClientRect=function(){return {x:100,y:100,left:100,top:100,right:500,bottom:260,width:400,height:160,toJSON(){return this;}};};
+document.body.innerHTML='<header><button class="appMenuButton"></button></header><main id="stereo-panel"><div class="catalog"><nav></nav></div><div class="viewport"></div><div class="properties"></div><div class="combinationPicker"></div></main><main id="graphs-panel"><div class="functionPresets"></div><div class="curveCards"></div><div class="graphParameters"></div><div class="graphCanvasWrap"></div><div class="calculatorDisclosure"></div></main><div id="react-root"></div>';
+const file=resolve('tests',`.help-tour-${process.pid}.mjs`);
+let root;
+try{
+ let code=transpileModule(await readFile('HelpTour.tsx','utf8'),{compilerOptions:{module:ModuleKind.ESNext,target:ScriptTarget.ES2022,jsx:JsxEmit.ReactJSX}}).outputText;
+ code=code.replace(/(['"])\.\/platform\1/g,"'../platform.ts'");await writeFile(file,code);
+ const {HelpTour}=await import(pathToFileURL(file).href),{createRoot}=await import('react-dom/client');root=createRoot(document.querySelector('#react-root'));
+ const render=async(section)=>{await act(async()=>{root.render(React.createElement(HelpTour,{section,drawing:false}));await new Promise(resolve=>setTimeout(resolve,30));});await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});};
+ const click=async(selector)=>{const button=document.querySelector(selector);assert(button,selector);await act(async()=>button.dispatchEvent(new dom.MouseEvent('click',{bubbles:true})));};
+ await render('stereo');assert.equal(document.querySelector('#help-title')?.textContent,'Меню лаборатории');assert.match(document.querySelector('.helpDialogHead').textContent,/1 из 5/);
+ await click('.helpNext');assert.match(document.querySelector('.helpDialogHead').textContent,/2 из 5/);
+ await click('.helpNavigation button');assert.equal(document.querySelector('#help-title').textContent,'Меню лаборатории');
+ await click('.helpDialogHead button');assert.equal(document.querySelector('.helpDialog'),null);
+ await click('.helpLauncher');assert.equal(document.querySelector('#help-title').textContent,'Меню лаборатории');
+ await click('.helpSkip');assert.equal(document.querySelector('.helpDialog'),null);assert.equal(localStorage.getItem('laboratory-help-auto-disabled'),'yes');
+ await render('graphs');assert.equal(document.querySelector('.helpDialog'),null);
+ await click('.helpLauncher');assert.equal(document.querySelector('#help-title').textContent,'Добавление графика');assert.match(document.querySelector('.helpDialogHead').textContent,/1 из 5/);
+ await act(async()=>window.dispatchEvent(new dom.KeyboardEvent('keydown',{code:'ArrowRight',bubbles:true})));assert.match(document.querySelector('.helpDialogHead').textContent,/2 из 5/);
+ await act(async()=>window.dispatchEvent(new dom.KeyboardEvent('keydown',{code:'Escape',bubbles:true})));assert.equal(document.querySelector('.helpDialog'),null);
+ localStorage.removeItem('laboratory-help-auto-disabled');await render('stereo');assert.equal(document.querySelector('.helpDialog'),null);
+ console.log('Passed: tour auto-opens once, steps count correctly, backward/forward/Escape/skip/reopen work, and graphs start with their own page-specific hint.');
+}finally{if(root)await act(async()=>root.unmount());await unlink(file).catch(()=>{});await dom.happyDOM.close();}

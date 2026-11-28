@@ -1,3 +1,4 @@
+import {themeColors} from './theme.ts';
 import * as T from 'three';
 import {metrics,type Shape} from './models.ts';
 export type Combination='none'|'coneCylinder'|'cylinderBox'|'ballCylinder'|'coneBall'|'compareCylinders';
@@ -14,10 +15,10 @@ export function combinationParts(kind:Combination,r:number,h:number,ratioR:numbe
 }
 export function combinationGroup(parts:ReturnType<typeof combinationParts>,visible:boolean[],dark=false){const group=new T.Group();parts.forEach((p,i)=>{if(!visible[i])return;let geo:T.BufferGeometry;
  if(p.shape==='box')geo=new T.BoxGeometry(p.a,p.h,p.b);else if(p.shape==='ball')geo=new T.SphereGeometry(p.a,64,32);else geo=new T.CylinderGeometry(p.shape==='cone'?0:p.a,p.a,p.h,96);
- const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:dark?(i===0?0xb6a5ff:0xffa27a):p.color,transparent:true,opacity:i===0?(dark?.23:.13):(dark?.48:.4),side:T.DoubleSide,depthWrite:false,roughness:.7}));mesh.position.set(...p.position);group.add(mesh);
- if(p.shape==='box'){const lines=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:dark?(i===0?0xb6a5ff:0xffa27a):p.color}));lines.position.copy(mesh.position);group.add(lines);}else{
- const ring=(y:number,r:number)=>{const points=Array.from({length:96},(_,i)=>new T.Vector3(r*Math.cos(i/96*Math.PI*2),y,r*Math.sin(i/96*Math.PI*2)));const l=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:dark?(i===0?0xb6a5ff:0xffa27a):p.color}));l.position.copy(mesh.position);group.add(l);};
- if(p.shape==='ball'){ring(0,p.a);for(const rotation of [0,Math.PI/2]){const points=Array.from({length:96},(_,i)=>new T.Vector3(p.a*Math.cos(i/96*Math.PI*2),p.a*Math.sin(i/96*Math.PI*2),0));const l=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:dark?(i===0?0xb6a5ff:0xffa27a):p.color,transparent:true,opacity:.5}));l.rotation.y=rotation;l.position.copy(mesh.position);group.add(l);}}
- else{ring(-p.h/2,p.a);if(p.shape==='cylinder')ring(p.h/2,p.a);for(const sign of [-1,1]){const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(sign*p.a,-p.h/2,0),new T.Vector3(p.shape==='cone'?0:sign*p.a,p.h/2,0)]),new T.LineBasicMaterial({color:dark?(i===0?0xb6a5ff:0xffa27a):p.color}));l.position.copy(mesh.position);group.add(l);}}
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:i===0?themeColors(dark).geometry:themeColors(dark).graph2,transparent:true,opacity:i===0?(dark?.23:.13):(dark?.48:.4),side:T.DoubleSide,depthWrite:false,roughness:.7}));mesh.position.set(...p.position);group.add(mesh);
+ if(p.shape==='box'){const lines=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:i===0?themeColors(dark).geometry:themeColors(dark).graph2}));lines.position.copy(mesh.position);group.add(lines);}else{
+ const ring=(y:number,r:number)=>{const points=Array.from({length:96},(_,i)=>new T.Vector3(r*Math.cos(i/96*Math.PI*2),y,r*Math.sin(i/96*Math.PI*2)));const l=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:i===0?themeColors(dark).geometry:themeColors(dark).graph2}));l.position.copy(mesh.position);group.add(l);};
+ if(p.shape==='ball'){ring(0,p.a);for(const rotation of [0,Math.PI/2]){const points=Array.from({length:96},(_,i)=>new T.Vector3(p.a*Math.cos(i/96*Math.PI*2),p.a*Math.sin(i/96*Math.PI*2),0));const l=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:i===0?themeColors(dark).geometry:themeColors(dark).graph2,transparent:true,opacity:.5}));l.rotation.y=rotation;l.position.copy(mesh.position);group.add(l);}}
+ else{ring(-p.h/2,p.a);if(p.shape==='cylinder')ring(p.h/2,p.a);for(const sign of [-1,1]){const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(sign*p.a,-p.h/2,0),new T.Vector3(p.shape==='cone'?0:sign*p.a,p.h/2,0)]),new T.LineBasicMaterial({color:i===0?themeColors(dark).geometry:themeColors(dark).graph2}));l.position.copy(mesh.position);group.add(l);}}
  }});return group;}
 

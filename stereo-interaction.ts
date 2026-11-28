@@ -1,0 +1,11 @@
+﻿import * as T from 'three';
+export type EdgePick={edge:string,t:number,vertex?:number};
+export function pickSectionPoint(camera:T.Camera,vertices:T.Vector3[],edges:Iterable<string>,mouse:{x:number,y:number},viewport:{width:number,height:number},vertexRadius=12,edgeRadius=18):EdgePick|null{
+ camera.updateMatrixWorld();const keys=[...edges],projected=vertices.map(v=>v.clone().project(camera));let vertex=-1,distance=vertexRadius,depth=Infinity;
+ projected.forEach((p,i)=>{if(p.z< -1||p.z>1)return;const d=Math.hypot((p.x+1)*viewport.width/2-mouse.x,(1-p.y)*viewport.height/2-mouse.y);if(d<vertexRadius&&(d<distance-.5||(Math.abs(d-distance)<=.5&&p.z<depth))){vertex=i;distance=d;depth=p.z;}});
+ if(vertex>=0){const edge=keys.find(key=>key.split(',').map(Number).includes(vertex));if(edge){const [i]=edge.split(',').map(Number);return {edge,t:i===vertex?0:1,vertex};}}
+ let closest:EdgePick|null=null,best=edgeRadius;
+ for(const edge of keys){const [i,j]=edge.split(',').map(Number),np=projected[i],nq=projected[j],wp=vertices[i].clone().applyMatrix4(camera.matrixWorldInverse),wq=vertices[j].clone().applyMatrix4(camera.matrixWorldInverse);if(wp.z>=0||wq.z>=0)continue;const p=new T.Vector2((np.x+1)*viewport.width/2,(1-np.y)*viewport.height/2),q=new T.Vector2((nq.x+1)*viewport.width/2,(1-nq.y)*viewport.height/2),delta=q.clone().sub(p),screenT=T.MathUtils.clamp(new T.Vector2(mouse.x,mouse.y).sub(p).dot(delta)/Math.max(delta.lengthSq(),1e-10),0,1),d=p.clone().addScaledVector(delta,screenT).distanceTo(new T.Vector2(mouse.x,mouse.y));if(d<best){best=d;const denominator=(1-screenT)/(-wp.z)+screenT/(-wq.z);closest={edge,t:T.MathUtils.clamp((screenT/(-wq.z))/denominator,0,1)};}}
+ return closest;
+}
+export function panStereoCamera(camera:T.PerspectiveCamera,target:T.Vector3,dx:number,dy:number,height:number){camera.updateMatrixWorld();const scale=2*camera.position.distanceTo(target)*Math.tan(T.MathUtils.degToRad(camera.fov/2))/Math.max(height,1),right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0),up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1),offset=right.multiplyScalar(-dx*scale).add(up.multiplyScalar(dy*scale));camera.position.add(offset);target.add(offset);camera.lookAt(target);camera.updateMatrixWorld();return offset;}

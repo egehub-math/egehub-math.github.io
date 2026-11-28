@@ -1,0 +1,3 @@
+import React from 'react';
+// Adapted from Spatly Marks "laser": https://spatly.io/marks/laser
+export function LaserIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="m2.5 19 6-6 2.5 2.5-6 6Z M7 14.5l2.5 2.5"/><path d="m11.5 12.5 2-2" strokeDasharray="1 2.5"/><circle cx="17" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="17" cy="7" r="3" opacity=".18" stroke="none" fill="currentColor"/><path d="M17 1.5v1M22.5 7h-1M21 3l-.7.7M13 3l.7.7M21 11l-.7-.7"/></g></svg>;}

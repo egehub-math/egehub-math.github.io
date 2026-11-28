@@ -1,5 +1,5 @@
 import type {Item} from './board-model';
-export type Snapshot={version:1,items:Item[],sources:[string,Uint8Array][],view:{x:number,y:number,z:number}};
+export type Snapshot={version:1,items:Item[],sources:[string,Uint8Array][],background?:'blank'|'dots'|'grid',view:{x:number,y:number,z:number}};
 let database:Promise<IDBDatabase>|undefined;
 function db(){return database??=(new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open('laboratory-whiteboard',1);request.onupgradeneeded=()=>request.result.createObjectStore('board');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);}));}
 export async function readBoard():Promise<Snapshot|undefined>{const database=await db();return new Promise((resolve,reject)=>{const transaction=database.transaction('board','readonly'),request=transaction.objectStore('board').get('current');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
