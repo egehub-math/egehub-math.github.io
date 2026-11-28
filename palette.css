@@ -72,3 +72,7 @@
 
 /* Pinch belongs to the board only; browser zoom remains available outside the canvas. */
 .boardField,.boardField>svg,.boardField>svg *{touch-action:none}.boardField{overscroll-behavior:contain;-webkit-user-select:none;user-select:none}.boardField>svg{-webkit-touch-callout:none}
+
+/* Safari/Pencil must not select interface labels while handwriting. */
+.whiteboardPanel,.whiteboardPanel *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.whiteboardPanel :is(input,textarea,[contenteditable]:not([contenteditable="false"])){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
